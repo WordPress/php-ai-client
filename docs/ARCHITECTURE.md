@@ -439,6 +439,8 @@ direction LR
             +usingStopSequences(...string $stopSequences) self
             +usingCandidateCount(int $candidateCount) self
             +usingFunctionDeclarations(...FunctionDeclaration $functionDeclarations) self
+            +usingFunctionCallResolver(FunctionCallResolverInterface $functionCallResolver) self
+            +usingMaxFunctionCallIterations(int $maxIterations) self
             +usingPresencePenalty(float $presencePenalty) self
             +usingFrequencyPenalty(float $frequencyPenalty) self
             +usingWebSearch(WebSearch $webSearch) self
@@ -630,6 +632,8 @@ direction LR
             +usingStopSequences(...string $stopSequences) self
             +usingCandidateCount(int $candidateCount) self
             +usingFunctionDeclarations(...FunctionDeclaration $functionDeclarations) self
+            +usingFunctionCallResolver(FunctionCallResolverInterface $functionCallResolver) self
+            +usingMaxFunctionCallIterations(int $maxIterations) self
             +usingPresencePenalty(float $presencePenalty) self
             +usingFrequencyPenalty(float $frequencyPenalty) self
             +usingWebSearch(WebSearch $webSearch) self
