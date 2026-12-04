@@ -920,4 +920,69 @@ class MessagePartTest extends TestCase
             'functionResponse' => [[MessagePart::KEY_FUNCTION_RESPONSE => 'x'], 'functionResponse must be an array'],
         ];
     }
+
+    /**
+     * Tests that fromArray() rejects malformed citations with InvalidArgumentException.
+     *
+     * @dataProvider malformedCitationsProvider
+     *
+     * @param mixed $citations The malformed citations value.
+     * @param string $expectedMessage Expected substring of the exception message.
+     * @return void
+     */
+    public function testFromArrayRejectsMalformedCitations($citations, string $expectedMessage): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        MessagePart::fromArray([
+            MessagePart::KEY_TEXT => 'Hello',
+            MessagePart::KEY_CITATIONS => $citations,
+        ]);
+    }
+
+    /**
+     * Tests that isArrayShape() agrees with fromArray() on malformed citations.
+     *
+     * @dataProvider malformedCitationsProvider
+     *
+     * @param mixed $citations The malformed citations value.
+     * @return void
+     */
+    public function testIsArrayShapeRejectsMalformedCitations($citations): void
+    {
+        $this->assertFalse(MessagePart::isArrayShape([
+            MessagePart::KEY_TEXT => 'Hello',
+            MessagePart::KEY_CITATIONS => $citations,
+        ]));
+    }
+
+    /**
+     * Provides malformed citations values with their expected error messages.
+     *
+     * @return array<string, array{0: mixed, 1: string}>
+     */
+    public function malformedCitationsProvider(): array
+    {
+        return [
+            'not an array' => ['bogus', 'citations must be an array'],
+            'list of scalars' => [['bogus'], 'citations must contain arrays'],
+            'citation with wrong field type' => [[[Citation::KEY_URL => 123]], 'url must be a string'],
+        ];
+    }
+
+    /**
+     * Tests that isArrayShape() accepts a text part carrying valid citations.
+     *
+     * @return void
+     */
+    public function testIsArrayShapeAcceptsValidCitations(): void
+    {
+        $this->assertTrue(MessagePart::isArrayShape([
+            MessagePart::KEY_TEXT => 'Hello',
+            MessagePart::KEY_CITATIONS => [
+                [Citation::KEY_URL => 'https://example.com', Citation::KEY_TYPE => 'char_location'],
+            ],
+        ]));
+    }
 }

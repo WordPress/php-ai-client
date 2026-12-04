@@ -396,6 +396,17 @@ class MessagePart extends AbstractDataTransferObject
             return false;
         }
 
+        if (isset($array[self::KEY_CITATIONS])) {
+            if (!is_array($array[self::KEY_CITATIONS])) {
+                return false;
+            }
+            foreach ($array[self::KEY_CITATIONS] as $citationArray) {
+                if (!is_array($citationArray) || !Citation::isArrayShape($citationArray)) {
+                    return false;
+                }
+            }
+        }
+
         $contentKeys = [self::KEY_TEXT, self::KEY_FILE, self::KEY_FUNCTION_CALL, self::KEY_FUNCTION_RESPONSE];
         $presentKeys = array_values(array_filter($contentKeys, static function (string $key) use ($array): bool {
             return isset($array[$key]);
@@ -442,10 +453,16 @@ class MessagePart extends AbstractDataTransferObject
 
         $citations = null;
         if (isset($array[self::KEY_CITATIONS])) {
-            $citations = array_map(
-                static fn (array $citationArray) => Citation::fromArray($citationArray),
-                $array[self::KEY_CITATIONS]
-            );
+            if (!is_array($array[self::KEY_CITATIONS])) {
+                throw new InvalidArgumentException('MessagePart citations must be an array.');
+            }
+            $citations = [];
+            foreach ($array[self::KEY_CITATIONS] as $citationArray) {
+                if (!is_array($citationArray)) {
+                    throw new InvalidArgumentException('MessagePart citations must contain arrays.');
+                }
+                $citations[] = Citation::fromArray($citationArray);
+            }
         }
 
         // Check which properties are set to determine how to construct the MessagePart

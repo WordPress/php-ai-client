@@ -605,4 +605,67 @@ class CitationTest extends TestCase
         $this->assertArrayHasKey(Citation::KEY_ADDITIONAL_DATA, $schema['properties']);
         $this->assertEquals('object', $schema['properties'][Citation::KEY_ADDITIONAL_DATA]['type']);
     }
+
+    /**
+     * Tests that fromArray() rejects wrong value types with InvalidArgumentException.
+     *
+     * @dataProvider citationWrongTypeProvider
+     *
+     * @param array<string, mixed> $array The malformed array.
+     * @param string $expectedMessage Expected substring of the exception message.
+     * @return void
+     */
+    public function testFromArrayRejectsWrongTypes(array $array, string $expectedMessage): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        Citation::fromArray($array);
+    }
+
+    /**
+     * Tests that isArrayShape() returns false rather than throwing on wrong types.
+     *
+     * @dataProvider citationWrongTypeProvider
+     *
+     * @param array<string, mixed> $array The malformed array.
+     * @return void
+     */
+    public function testIsArrayShapeRejectsWrongTypes(array $array): void
+    {
+        $this->assertFalse(Citation::isArrayShape($array));
+    }
+
+    /**
+     * Provides malformed citation arrays with their expected error messages.
+     *
+     * @return array<string, array{0: array<string, mixed>, 1: string}>
+     */
+    public function citationWrongTypeProvider(): array
+    {
+        return [
+            'url' => [[Citation::KEY_URL => 123], 'url must be a string'],
+            'title' => [[Citation::KEY_TITLE => []], 'title must be a string'],
+            'quotedText' => [[Citation::KEY_QUOTED_TEXT => []], 'quotedText must be a string'],
+            'type' => [[Citation::KEY_TYPE => 5], 'type must be a string'],
+            'documentIndex' => [[Citation::KEY_DOCUMENT_INDEX => 'x'], 'documentIndex must be an integer'],
+            'startIndex' => [[Citation::KEY_START_INDEX => 'x'], 'startIndex must be an integer'],
+            'endIndex' => [[Citation::KEY_END_INDEX => 'x'], 'endIndex must be an integer'],
+            'additionalData' => [[Citation::KEY_ADDITIONAL_DATA => 'x'], 'additionalData must be an array'],
+        ];
+    }
+
+    /**
+     * Tests that isArrayShape() accepts a well-formed citation.
+     *
+     * @return void
+     */
+    public function testIsArrayShapeAcceptsValidCitation(): void
+    {
+        $this->assertTrue(Citation::isArrayShape([
+            Citation::KEY_URL => 'https://example.com',
+            Citation::KEY_TYPE => 'char_location',
+            Citation::KEY_DOCUMENT_INDEX => 0,
+        ]));
+    }
 }

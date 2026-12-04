@@ -359,15 +359,58 @@ class Citation extends AbstractDataTransferObject
      */
     public static function fromArray(array $array): self
     {
+        $additionalData = $array[self::KEY_ADDITIONAL_DATA] ?? null;
+        if ($additionalData !== null && !is_array($additionalData)) {
+            throw new InvalidArgumentException('Citation additionalData must be an array.');
+        }
+
         return new self(
-            $array[self::KEY_URL] ?? null,
-            $array[self::KEY_DOCUMENT_INDEX] ?? null,
-            $array[self::KEY_TITLE] ?? null,
-            $array[self::KEY_START_INDEX] ?? null,
-            $array[self::KEY_END_INDEX] ?? null,
-            $array[self::KEY_QUOTED_TEXT] ?? null,
-            $array[self::KEY_TYPE] ?? null,
-            $array[self::KEY_ADDITIONAL_DATA] ?? null
+            self::validateNullableString($array[self::KEY_URL] ?? null, self::KEY_URL),
+            self::validateNullableInt($array[self::KEY_DOCUMENT_INDEX] ?? null, self::KEY_DOCUMENT_INDEX),
+            self::validateNullableString($array[self::KEY_TITLE] ?? null, self::KEY_TITLE),
+            self::validateNullableInt($array[self::KEY_START_INDEX] ?? null, self::KEY_START_INDEX),
+            self::validateNullableInt($array[self::KEY_END_INDEX] ?? null, self::KEY_END_INDEX),
+            self::validateNullableString($array[self::KEY_QUOTED_TEXT] ?? null, self::KEY_QUOTED_TEXT),
+            self::validateNullableString($array[self::KEY_TYPE] ?? null, self::KEY_TYPE),
+            $additionalData
         );
+    }
+
+    /**
+     * Validates that a value from an array is a string or null.
+     *
+     * @since n.e.x.t
+     *
+     * @param mixed $value The value to validate.
+     * @param string $key The key it came from, used in the error message.
+     * @return string|null The validated value.
+     * @throws InvalidArgumentException If the value is neither a string nor null.
+     */
+    private static function validateNullableString($value, string $key): ?string
+    {
+        if ($value !== null && !is_string($value)) {
+            throw new InvalidArgumentException(sprintf('Citation %s must be a string.', $key));
+        }
+
+        return $value;
+    }
+
+    /**
+     * Validates that a value from an array is an integer or null.
+     *
+     * @since n.e.x.t
+     *
+     * @param mixed $value The value to validate.
+     * @param string $key The key it came from, used in the error message.
+     * @return int|null The validated value.
+     * @throws InvalidArgumentException If the value is neither an integer nor null.
+     */
+    private static function validateNullableInt($value, string $key): ?int
+    {
+        if ($value !== null && !is_int($value)) {
+            throw new InvalidArgumentException(sprintf('Citation %s must be an integer.', $key));
+        }
+
+        return $value;
     }
 }
