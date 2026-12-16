@@ -17,7 +17,9 @@ use WordPress\AiClient\Files\DTO\File;
 use WordPress\AiClient\Providers\ModelResolver;
 use WordPress\AiClient\Providers\Models\Decision\Contracts\DecisionModelInterface;
 use WordPress\AiClient\Providers\Models\DTO\ModelConfig;
+use WordPress\AiClient\Providers\Models\DTO\ModelMetadata;
 use WordPress\AiClient\Providers\Models\DTO\ModelRequirements;
+use WordPress\AiClient\Providers\Models\DTO\RequiredOption;
 use WordPress\AiClient\Providers\Models\Enums\CapabilityEnum;
 use WordPress\AiClient\Providers\ProviderRegistry;
 use WordPress\AiClient\Results\DTO\DecisionAnswer;
@@ -156,8 +158,8 @@ class DecisionBuilder
      * @since n.e.x.t
      *
      * @return DecisionResult The result containing one answer or refusal per question.
-     * @throws InvalidArgumentException If no state or questions are configured, the state is invalid, or no
-     *                                  suitable model is found.
+     * @throws InvalidArgumentException If no state or questions are configured, the state is invalid, no
+     *                                  suitable model is found, or the set model cannot take the request.
      * @throws RuntimeException If the model does not support decisions, does not give a valid answer or a
      *                          refusal for every question, or answers a question that was not asked.
      */
@@ -176,13 +178,26 @@ class DecisionBuilder
         $request = new DecisionRequest($this->state, $this->questions);
 
         $capability = CapabilityEnum::decision();
-        $model = $this->modelResolver->resolve($this->getModelRequirements(), $this->modelConfig);
+        $requirements = $this->getModelRequirements();
+        $model = $this->modelResolver->resolve($requirements, $this->modelConfig);
 
         if (!$model instanceof DecisionModelInterface) {
             throw new RuntimeException(
                 sprintf(
                     'Model "%s" does not support decisions.',
                     $model->metadata()->getId()
+                )
+            );
+        }
+
+        $unmetRequirements = $this->describeUnmetRequirements($requirements, $model->metadata());
+        if ($unmetRequirements !== null) {
+            throw new InvalidArgumentException(
+                sprintf(
+                    'Model "%s" from provider "%s" cannot fulfill this decision request. %s',
+                    $model->metadata()->getId(),
+                    $model->providerMetadata()->getId(),
+                    $unmetRequirements
                 )
             );
         }
@@ -209,6 +224,44 @@ class DecisionBuilder
     private function getModelRequirements(): ModelRequirements
     {
         return ModelRequirements::fromDecisionData(self::findFiles($this->state), $this->modelConfig);
+    }
+
+    /**
+     * Describes the requirements that the given model does not meet.
+     *
+     * @since n.e.x.t
+     *
+     * @param ModelRequirements $requirements The requirements of the current request.
+     * @param ModelMetadata $metadata The metadata of the model to check.
+     * @return string|null A description of the unmet requirements, or null if the model meets them all.
+     */
+    private function describeUnmetRequirements(ModelRequirements $requirements, ModelMetadata $metadata): ?string
+    {
+        $unmetRequirements = $requirements->getUnmetRequirements($metadata);
+
+        $descriptions = [];
+
+        if ($unmetRequirements['capabilities'] !== []) {
+            $descriptions[] = sprintf(
+                'Unsupported capabilities: %s.',
+                implode(', ', array_map(
+                    static fn (CapabilityEnum $capability): string => $capability->value,
+                    $unmetRequirements['capabilities']
+                ))
+            );
+        }
+
+        if ($unmetRequirements['options'] !== []) {
+            $descriptions[] = sprintf(
+                'Unsupported options: %s.',
+                implode(', ', array_map(
+                    static fn (RequiredOption $option): string => $option->getName()->value,
+                    $unmetRequirements['options']
+                ))
+            );
+        }
+
+        return $descriptions === [] ? null : implode(' ', $descriptions);
     }
 
     /**

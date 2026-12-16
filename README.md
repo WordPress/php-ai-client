@@ -186,7 +186,7 @@ use WordPress\AiClient\Decisions\Enums\DecisionQuestionTypeEnum;
 
 $model = AiClient::defaultRegistry()->getProviderModel('example-provider', 'example-decision-model-1.2.0');
 
-$result = AiClient::decide(['comment' => $commentText])
+$result = AiClient::decision(['comment' => $commentText])
     ->usingModel($model)
     ->withQuestion('spam', new DecisionQuestion(DecisionQuestionTypeEnum::binary(), 'Is this comment spam?'))
     ->decideResult();
@@ -198,7 +198,7 @@ use WordPress\AiClient\Decisions\DTO\DecisionOption;
 use WordPress\AiClient\Decisions\DTO\DecisionQuestion;
 use WordPress\AiClient\Decisions\Enums\DecisionQuestionTypeEnum;
 
-$result = AiClient::decide(['comment' => $commentText])
+$result = AiClient::decision(['comment' => $commentText])
     ->withQuestion(
         'spam',
         new DecisionQuestion(
@@ -249,7 +249,7 @@ if (!$tone->isRefusal()) {
 }
 ```
 
-The state can be a string, a file, or an array of values that may contain files, such as images. A model is only chosen if it accepts the types of file in the state:
+The state can be a string, a file, or an array of values that may contain files, such as images. A model is only chosen if it accepts the types of file in the state, and a model passed to `usingModel()` that does not accept them raises an `InvalidArgumentException` before it is called:
 
 ```php
 use WordPress\AiClient\AiClient;
@@ -257,7 +257,7 @@ use WordPress\AiClient\Files\DTO\File;
 use WordPress\AiClient\Decisions\DTO\DecisionQuestion;
 use WordPress\AiClient\Decisions\Enums\DecisionQuestionTypeEnum;
 
-$result = AiClient::decide([
+$result = AiClient::decision([
         'caption' => $caption,
         'photo' => File::fromLocalPath('/path/to/photo.jpg'),
     ])

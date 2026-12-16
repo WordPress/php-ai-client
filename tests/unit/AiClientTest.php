@@ -313,15 +313,15 @@ class AiClientTest extends TestCase
     }
 
     /**
-     * Tests decide() returns a DecisionBuilder configured with the given state.
+     * Tests decision() returns a DecisionBuilder configured with the given state.
      */
-    public function testDecideReturnsDecisionBuilder(): void
+    public function testDecisionReturnsDecisionBuilder(): void
     {
         $expectedResult = $this->createTestDecisionResult();
         $mockModel = $this->createMockDecisionModel($expectedResult);
         $registry = $this->createRegistryWithMockProvider();
 
-        $builder = AiClient::decide(['comment' => 'Buy cheap pills!'], $registry);
+        $builder = AiClient::decision(['comment' => 'Buy cheap pills!'], $registry);
 
         $this->assertInstanceOf(DecisionBuilder::class, $builder);
 
@@ -339,9 +339,9 @@ class AiClientTest extends TestCase
     }
 
     /**
-     * Tests decide() passes the configured event dispatcher to the builder.
+     * Tests decision() passes the configured event dispatcher to the builder.
      */
-    public function testDecideUsesEventDispatcher(): void
+    public function testDecisionUsesEventDispatcher(): void
     {
         $dispatcher = new MockEventDispatcher();
         $mockModel = $this->createMockDecisionModel($this->createTestDecisionResult());
@@ -349,7 +349,7 @@ class AiClientTest extends TestCase
         AiClient::setEventDispatcher($dispatcher);
 
         try {
-            AiClient::decide(['comment' => 'Buy cheap pills!'], $this->createRegistryWithMockProvider())
+            AiClient::decision(['comment' => 'Buy cheap pills!'], $this->createRegistryWithMockProvider())
                 ->withQuestion(
                     'spam',
                     new DecisionQuestion(DecisionQuestionTypeEnum::binary(), 'Is this comment spam?')

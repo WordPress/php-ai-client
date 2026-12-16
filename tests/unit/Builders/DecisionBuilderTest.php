@@ -359,6 +359,37 @@ class DecisionBuilderTest extends TestCase
     }
 
     /**
+     * Tests that decideResult() does not call a set model that cannot read the files in the state.
+     *
+     * @return void
+     */
+    public function testDecideResultRejectsSetModelWithoutFileModality(): void
+    {
+        $textOnlyMetadata = $this->createTestDecisionModelMetadata(
+            'text-only-decision-model',
+            'Text-only Decision Model',
+            [new SupportedOption(OptionEnum::inputModalities(), [[ModalityEnum::text()]])]
+        );
+        $model = $this->createMockDecisionModel($this->createTestDecisionResult(), $textOnlyMetadata);
+
+        $builder = new DecisionBuilder($this->registry, ['photo' => self::createPhoto()]);
+        $builder->withQuestion('spam', $this->createSpamQuestion())->usingModel($model);
+
+        try {
+            $builder->decideResult();
+            $this->fail('Expected an InvalidArgumentException.');
+        } catch (InvalidArgumentException $e) {
+            $this->assertSame(
+                'Model "text-only-decision-model" from provider "mock" cannot fulfill this decision request. '
+                . 'Unsupported options: inputModalities.',
+                $e->getMessage()
+            );
+        }
+
+        $this->assertNull($model->lastRequest);
+    }
+
+    /**
      * Tests that decideResult() accepts a valid answer to a question of each type.
      *
      * @return void

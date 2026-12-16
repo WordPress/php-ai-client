@@ -287,7 +287,7 @@ class AiClient
      * @param ProviderRegistry|null $registry Optional custom registry. If null, uses default.
      * @return DecisionBuilder The decision builder instance.
      */
-    public static function decide($state = null, ?ProviderRegistry $registry = null): DecisionBuilder
+    public static function decision($state = null, ?ProviderRegistry $registry = null): DecisionBuilder
     {
         return new DecisionBuilder(
             $registry ?? self::defaultRegistry(),
