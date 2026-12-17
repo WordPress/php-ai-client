@@ -322,16 +322,17 @@ class PromptBuilder
     }
 
     /**
-     * Sets the function declarations available to the model.
+     * Adds function declarations available to the model.
      *
      * @since 0.1.0
+     * @since n.e.x.t Adds to the existing function declarations instead of replacing them.
      *
      * @param FunctionDeclaration ...$functionDeclarations The function declarations.
      * @return self
      */
     public function usingFunctionDeclarations(FunctionDeclaration ...$functionDeclarations): self
     {
-        $this->modelConfig->setFunctionDeclarations($functionDeclarations);
+        $this->modelConfig->addFunctionDeclarations($functionDeclarations);
         return $this;
     }
 

@@ -3625,6 +3625,35 @@ class PromptBuilderTest extends TestCase
     }
 
     /**
+     * Tests that usingFunctionDeclarations keeps declarations from earlier calls.
+     *
+     * @return void
+     */
+    public function testUsingFunctionDeclarationsKeepsEarlierDeclarations(): void
+    {
+        $builder = new PromptBuilder($this->registry);
+
+        $functionDeclaration1 = new FunctionDeclaration('test_function', 'A test function');
+        $functionDeclaration2 = new FunctionDeclaration('another_function', 'Another test function');
+        $functionDeclaration3 = new FunctionDeclaration('third_function', 'A third test function');
+
+        $builder
+            ->usingFunctionDeclarations($functionDeclaration1)
+            ->usingFunctionDeclarations($functionDeclaration2, $functionDeclaration3);
+
+        $reflection = new \ReflectionClass($builder);
+        $configProperty = $reflection->getProperty('modelConfig');
+        $configProperty->setAccessible(true);
+        /** @var ModelConfig $config */
+        $config = $configProperty->getValue($builder);
+
+        $this->assertSame(
+            [$functionDeclaration1, $functionDeclaration2, $functionDeclaration3],
+            $config->getFunctionDeclarations()
+        );
+    }
+
+    /**
      * Tests usingPresencePenalty method.
      *
      * @return void
