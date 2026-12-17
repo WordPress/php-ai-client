@@ -542,6 +542,24 @@ class ModelConfig extends AbstractDataTransferObject
     }
 
     /**
+     * Adds function declarations to the existing ones.
+     *
+     * @since n.e.x.t
+     *
+     * @param list<FunctionDeclaration> $functionDeclarations The function declarations to add.
+     *
+     * @throws InvalidArgumentException If the array is not a list.
+     */
+    public function addFunctionDeclarations(array $functionDeclarations): void
+    {
+        if (!array_is_list($functionDeclarations)) {
+            throw new InvalidArgumentException('Function declarations must be a list array.');
+        }
+
+        $this->functionDeclarations = array_merge($this->functionDeclarations ?? [], $functionDeclarations);
+    }
+
+    /**
      * Gets the function declarations.
      *
      * @since 0.1.0

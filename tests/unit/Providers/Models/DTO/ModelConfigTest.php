@@ -758,6 +758,40 @@ class ModelConfigTest extends TestCase
     }
 
     /**
+     * Tests that addFunctionDeclarations adds to the existing function declarations.
+     *
+     * @return void
+     */
+    public function testAddFunctionDeclarationsAddsToExistingDeclarations(): void
+    {
+        $config = new ModelConfig();
+        $first = $this->createSampleFunctionDeclaration();
+        $second = new FunctionDeclaration('another_function', 'Another test function');
+        $third = new FunctionDeclaration('third_function', 'A third test function');
+
+        $config->addFunctionDeclarations([$first]);
+        $this->assertSame([$first], $config->getFunctionDeclarations());
+
+        $config->addFunctionDeclarations([$second, $third]);
+        $this->assertSame([$first, $second, $third], $config->getFunctionDeclarations());
+    }
+
+    /**
+     * Tests that addFunctionDeclarations throws an exception for a non-list array.
+     *
+     * @return void
+     */
+    public function testAddFunctionDeclarationsThrowsForNonListArray(): void
+    {
+        $config = new ModelConfig();
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Function declarations must be a list array.');
+
+        $config->addFunctionDeclarations(['name' => $this->createSampleFunctionDeclaration()]);
+    }
+
+    /**
      * Tests that cloning creates independent function declarations array.
      *
      * @return void
