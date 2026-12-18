@@ -12,7 +12,7 @@ use ReflectionMethod;
 use WordPress\AiClient\Common\Contracts\WithArrayTransformationInterface;
 
 /**
- * @covers \WordPress\AiClient\Common\Contracts\WithArrayTransformationInterface
+ * @coversNothing
  */
 class WithArrayTransformationInterfaceTest extends TestCase
 {
