@@ -208,6 +208,69 @@ class FunctionDeclarationTest extends TestCase
     }
 
     /**
+     * Tests that empty object maps in the parameters schema are encoded as JSON objects.
+     *
+     * @return void
+     */
+    public function testJsonSerializationPreservesEmptySchemaObjectMaps(): void
+    {
+        $declaration = new FunctionDeclaration(
+            'inspectObject',
+            'Inspects an object with optional nested metadata',
+            [
+                'type' => 'object',
+                'properties' => [
+                    'metadata' => [
+                        'type' => 'object',
+                        'properties' => [],
+                    ],
+                ],
+            ]
+        );
+
+        $this->assertSame(
+            '{"name":"inspectObject","description":"Inspects an object with optional nested metadata",'
+            . '"parameters":{"type":"object","properties":{"metadata":{"type":"object","properties":{}}}}}',
+            json_encode($declaration, JSON_THROW_ON_ERROR)
+        );
+    }
+
+    /**
+     * Tests that toArray() converts empty object maps in the parameters schema to objects.
+     *
+     * @return void
+     */
+    public function testToArrayConvertsEmptySchemaObjectMaps(): void
+    {
+        $parameters = [
+            'type' => 'object',
+            'properties' => [
+                'default' => [
+                    'type' => 'object',
+                    'properties' => [],
+                    'default' => ['properties' => []],
+                ],
+                'tags' => [
+                    'type' => 'array',
+                    'items' => ['type' => 'object', 'patternProperties' => []],
+                ],
+                'anything' => [],
+            ],
+            'required' => [],
+            '$defs' => [],
+        ];
+        $declaration = new FunctionDeclaration('inspectObject', 'Inspects an object', $parameters);
+
+        $this->assertSame(
+            '{"type":"object","properties":{"default":{"type":"object","properties":{},'
+            . '"default":{"properties":[]}},"tags":{"type":"array","items":{"type":"object",'
+            . '"patternProperties":{}}},"anything":{}},"required":[],"$defs":{}}',
+            json_encode($declaration->toArray()[FunctionDeclaration::KEY_PARAMETERS], JSON_THROW_ON_ERROR)
+        );
+        $this->assertSame($parameters, $declaration->getParameters());
+    }
+
+    /**
      * Tests array transformation without parameters.
      *
      * @return void

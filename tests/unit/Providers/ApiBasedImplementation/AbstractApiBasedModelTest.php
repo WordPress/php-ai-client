@@ -63,6 +63,35 @@ class AbstractApiBasedModelTest extends TestCase
     }
 
     /**
+     * Tests that the default hook converts empty object maps in the parameters to objects.
+     *
+     * @return void
+     */
+    public function testPrepareFunctionParametersConvertsEmptySchemaObjectMaps(): void
+    {
+        $model = new class ($this->modelMetadata, $this->providerMetadata) extends MockApiBasedModel {
+            /**
+             * {@inheritDoc}
+             */
+            public function prepareFunctionParametersForRequest(
+                FunctionDeclaration $functionDeclaration
+            ): ?array {
+                return parent::prepareFunctionParametersForRequest($functionDeclaration);
+            }
+        };
+        $declaration = new FunctionDeclaration(
+            'lookup',
+            'Looks up an item.',
+            ['type' => 'object', 'properties' => []]
+        );
+
+        $this->assertSame(
+            '{"type":"object","properties":{}}',
+            json_encode($model->prepareFunctionParametersForRequest($declaration), JSON_THROW_ON_ERROR)
+        );
+    }
+
+    /**
      * Tests the constructor and initial state.
      *
      * @return void
