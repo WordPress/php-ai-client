@@ -390,6 +390,21 @@ The OpenAI-compatible serializer omits `parameters` when the hook returns `null`
 
 Applications must still validate tool arguments against the original schema, since preparation may remove constraints. The hook only prepares tool input schemas; it does not change function names or descriptions, or prepare structured output schemas.
 
+### Function call rounds
+
+The SDK does not run tool loops. `FunctionCallRound` answers the function calls of one model turn with a `FunctionCallResolverInterface` implementation. The caller continues the conversation and decides when to stop:
+
+```php
+$result = $builder->generateTextResult();
+$round = new FunctionCallRound($result->toMessage());
+if ($round->hasFunctionCalls() && $round->getUnresolvableCalls($resolver) === []) {
+    $builder->withMessages(...$round->getModelMessages(), ...$round->resolve($resolver));
+    $result = $builder->generateTextResult();
+}
+```
+
+`resolve()` checks all calls before executing any. It returns one user message with the function responses for each model message that has calls. Calls without a name, and calls that the resolver does not support, are reported by `getUnresolvableCalls()`, so the caller can answer them itself or stop.
+
 ## Class diagrams
 
 This section shows comprehensive class diagrams for the proposed architecture. For explanation on specific terms, see the [glossary](./GLOSSARY.md).
