@@ -26,11 +26,12 @@ interface WithArrayTransformationInterface
      * Creates an instance from array data.
      *
      * @since 0.1.0
+     * @since n.e.x.t Removed the native return type, which PHP 7.4.0 to 7.4.11 cannot check in implementations.
      *
      * @param TArrayShape $array The array data.
      * @return self<TArrayShape> The created instance.
      */
-    public static function fromArray(array $array): self;
+    public static function fromArray(array $array);
 
     /**
      * Checks if the array is a valid shape for this object.

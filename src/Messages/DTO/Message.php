@@ -217,7 +217,7 @@ class Message extends AbstractDataTransferObject
      *
      * @return self The specific message class based on the role.
      */
-    final public static function fromArray(array $array): self
+    final public static function fromArray(array $array)
     {
         static::validateFromArrayData($array, [self::KEY_ROLE, self::KEY_PARTS]);
 

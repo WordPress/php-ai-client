@@ -660,8 +660,10 @@ class File extends AbstractDataTransferObject
      * @since 0.1.0
      * @since 1.5.1 The fileType key is authoritative: remote files require an http(s) url, inline files
      *                require base64Data and mimeType. Local file paths are rejected.
+     *
+     * @return self The created instance.
      */
-    public static function fromArray(array $array): self
+    public static function fromArray(array $array)
     {
         self::assertArrayShape($array);
 
