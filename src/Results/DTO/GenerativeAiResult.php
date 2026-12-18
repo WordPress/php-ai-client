@@ -488,8 +488,10 @@ class GenerativeAiResult extends AbstractDataTransferObject implements ResultInt
      * {@inheritDoc}
      *
      * @since 0.1.0
+     *
+     * @return self The created instance.
      */
-    public static function fromArray(array $array): self
+    public static function fromArray(array $array)
     {
         static::validateFromArrayData($array, [
             self::KEY_ID,

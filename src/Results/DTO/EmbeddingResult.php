@@ -295,7 +295,7 @@ class EmbeddingResult extends AbstractDataTransferObject implements ResultInterf
      * @param EmbeddingResultArrayShape $array The embedding result array.
      * @return self The embedding result instance.
      */
-    public static function fromArray(array $array): self
+    public static function fromArray(array $array)
     {
         static::validateFromArrayData($array, [
             self::KEY_ID,

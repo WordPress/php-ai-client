@@ -84,8 +84,10 @@ class ApiKeyRequestAuthentication extends AbstractDataTransferObject implements 
      * @since 0.1.0
      *
      * @since 0.1.0
+     *
+     * @return self The created instance.
      */
-    public static function fromArray(array $array): self
+    public static function fromArray(array $array)
     {
         static::validateFromArrayData($array, [self::KEY_API_KEY]);
 
