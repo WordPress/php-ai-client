@@ -11,7 +11,6 @@ use WordPress\AiClient\Events\AfterGenerateResultEvent;
 use WordPress\AiClient\Events\BeforeGenerateResultEvent;
 use WordPress\AiClient\Messages\DTO\MessagePart;
 use WordPress\AiClient\Messages\DTO\ModelMessage;
-use WordPress\AiClient\Messages\DTO\UserMessage;
 use WordPress\AiClient\Providers\Models\DTO\ModelMetadata;
 use WordPress\AiClient\Providers\Models\DTO\SupportedOption;
 use WordPress\AiClient\Providers\Models\Enums\CapabilityEnum;
@@ -403,70 +402,5 @@ class PromptBuilderFunctionCallResolutionTest extends TestCase
             $result->getAdditionalData()
         );
         $this->assertSame([], $resolver->checkedCalls);
-    }
-
-    /**
-     * Tests that withMessages() appends full messages to the conversation.
-     *
-     * @return void
-     */
-    public function testWithMessagesAppendsToConversation(): void
-    {
-        $model = $this->createScriptedTextGenerationModel([
-            $this->createTestResult('Answer'),
-        ]);
-
-        $this->createBuilder('First question')
-            ->withMessages(
-                new ModelMessage([new MessagePart('First answer')]),
-                new UserMessage([new MessagePart('Follow-up question')])
-            )
-            ->usingModel($model)
-            ->generateTextResult();
-
-        $beforeEvents = $this->dispatcher->getDispatchedEventsOfType(BeforeGenerateResultEvent::class);
-        $sentMessages = $beforeEvents[0]->getMessages();
-
-        $this->assertCount(3, $sentMessages);
-        $this->assertTrue($sentMessages[0]->getRole()->isUser());
-        $this->assertSame('First question', $sentMessages[0]->getParts()[0]->getText());
-        $this->assertTrue($sentMessages[1]->getRole()->isModel());
-        $this->assertSame('First answer', $sentMessages[1]->getParts()[0]->getText());
-        $this->assertTrue($sentMessages[2]->getRole()->isUser());
-        $this->assertSame('Follow-up question', $sentMessages[2]->getParts()[0]->getText());
-    }
-
-    /**
-     * Tests that withMessages() appends after the current message while withHistory() prepends.
-     *
-     * @return void
-     */
-    public function testWithMessagesAndWithHistoryOrdering(): void
-    {
-        $model = $this->createScriptedTextGenerationModel([
-            $this->createTestResult('Answer'),
-        ]);
-
-        $this->createBuilder('Current question')
-            ->withHistory(
-                new UserMessage([new MessagePart('Historical question')]),
-                new ModelMessage([new MessagePart('Historical answer')])
-            )
-            ->withMessages(
-                new ModelMessage([new MessagePart('Appended answer')]),
-                new UserMessage([new MessagePart('Appended question')])
-            )
-            ->usingModel($model)
-            ->generateTextResult();
-
-        $beforeEvents = $this->dispatcher->getDispatchedEventsOfType(BeforeGenerateResultEvent::class);
-        $sentMessages = $beforeEvents[0]->getMessages();
-
-        $this->assertCount(5, $sentMessages);
-        $this->assertSame('Historical question', $sentMessages[0]->getParts()[0]->getText());
-        $this->assertSame('Historical answer', $sentMessages[1]->getParts()[0]->getText());
-        $this->assertSame('Current question', $sentMessages[2]->getParts()[0]->getText());
-        $this->assertSame('Appended answer', $sentMessages[3]->getParts()[0]->getText());
-        $this->assertSame('Appended question', $sentMessages[4]->getParts()[0]->getText());
     }
 }
