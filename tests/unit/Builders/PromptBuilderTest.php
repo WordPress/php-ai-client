@@ -37,6 +37,7 @@ use WordPress\AiClient\Results\DTO\GenerativeAiResult;
 use WordPress\AiClient\Results\DTO\TokenUsage;
 use WordPress\AiClient\Results\Enums\FinishReasonEnum;
 use WordPress\AiClient\Tests\traits\MockModelCreationTrait;
+use WordPress\AiClient\Tools\DTO\FunctionCall;
 use WordPress\AiClient\Tools\DTO\FunctionDeclaration;
 use WordPress\AiClient\Tools\DTO\FunctionResponse;
 use WordPress\AiClient\Tools\DTO\WebSearch;
@@ -2918,6 +2919,38 @@ class PromptBuilderTest extends TestCase
         $this->assertCount(2, $currentParts);
         $this->assertEquals('Current message content', $currentParts[0]->getText());
         $this->assertEquals(' with additional content', $currentParts[1]->getText());
+    }
+
+    /**
+     * Tests that withMessages() appends messages after all existing messages.
+     *
+     * @return void
+     */
+    public function testWithMessagesAppendsMessages(): void
+    {
+        $builder = new PromptBuilder($this->registry, 'Current question');
+        $builder->withHistory(new UserMessage([new MessagePart('Historical question')]));
+
+        $result = $builder->withMessages(
+            new ModelMessage([new MessagePart(new FunctionCall('call_1', 'get_weather', ['city' => 'Paris']))])
+        );
+        $builder->withFunctionResponse(new FunctionResponse('call_1', 'get_weather', ['temperature' => 18]));
+
+        $this->assertSame($builder, $result);
+
+        $reflection = new \ReflectionClass($builder);
+        $messagesProperty = $reflection->getProperty('messages');
+        $messagesProperty->setAccessible(true);
+        /** @var list<Message> $messages */
+        $messages = $messagesProperty->getValue($builder);
+
+        $this->assertCount(4, $messages);
+        $this->assertEquals('Historical question', $messages[0]->getParts()[0]->getText());
+        $this->assertEquals('Current question', $messages[1]->getParts()[0]->getText());
+        $this->assertTrue($messages[2]->getRole()->isModel());
+        $this->assertNotNull($messages[2]->getParts()[0]->getFunctionCall());
+        $this->assertTrue($messages[3]->getRole()->isUser());
+        $this->assertNotNull($messages[3]->getParts()[0]->getFunctionResponse());
     }
 
     /**

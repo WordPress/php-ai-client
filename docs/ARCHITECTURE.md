@@ -425,6 +425,7 @@ direction LR
             +withFunctionResponse(FunctionResponse $functionResponse) self
             +withMessageParts(...MessagePart $parts) self
             +withHistory(...Message $messages) self
+            +withMessages(...Message $messages) self
             +usingModel(ModelInterface $model) self
             +usingModelPreference(...$preferredModels) self
             +usingModelConfig(ModelConfig $config) self
@@ -617,6 +618,7 @@ direction LR
             +withFunctionResponse(FunctionResponse $functionResponse) self
             +withMessageParts(...MessagePart $parts) self
             +withHistory(...Message $messages) self
+            +withMessages(...Message $messages) self
             +usingModel(ModelInterface $model) self
             +usingModelConfig(ModelConfig $config) self
             +usingProvider(string $providerIdOrClassName) self
