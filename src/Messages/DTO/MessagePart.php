@@ -380,10 +380,8 @@ class MessagePart extends AbstractDataTransferObject
      *
      * @since 0.1.0
      * @since 1.5.1 Values of the wrong type are rejected with an InvalidArgumentException.
-     *
-     * @return self The created instance.
      */
-    public static function fromArray(array $array)
+    public static function fromArray(array $array): self
     {
         if (isset($array[self::KEY_CHANNEL])) {
             if (!is_string($array[self::KEY_CHANNEL])) {

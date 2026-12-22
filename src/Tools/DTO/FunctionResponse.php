@@ -158,10 +158,8 @@ class FunctionResponse extends AbstractDataTransferObject
      * {@inheritDoc}
      *
      * @since 0.1.0
-     *
-     * @return self The created instance.
      */
-    public static function fromArray(array $array)
+    public static function fromArray(array $array): self
     {
         static::validateFromArrayData($array, [self::KEY_RESPONSE]);
 

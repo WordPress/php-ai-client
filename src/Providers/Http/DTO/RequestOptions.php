@@ -183,10 +183,8 @@ class RequestOptions extends AbstractDataTransferObject
      * {@inheritDoc}
      *
      * @since 0.2.0
-     *
-     * @return self The created instance.
      */
-    public static function fromArray(array $array)
+    public static function fromArray(array $array): self
     {
         $instance = new self();
 

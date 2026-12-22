@@ -279,10 +279,8 @@ class ProviderMetadata extends AbstractDataTransferObject
      * @since 0.1.0
      * @since 1.2.0 Added description support.
      * @since 1.3.0 Added logoPath support.
-     *
-     * @return self The created instance.
      */
-    public static function fromArray(array $array)
+    public static function fromArray(array $array): self
     {
         static::validateFromArrayData($array, [self::KEY_ID, self::KEY_NAME, self::KEY_TYPE]);
 
