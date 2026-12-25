@@ -777,6 +777,25 @@ class ModelConfigTest extends TestCase
     }
 
     /**
+     * Tests that addFunctionDeclarations replaces a declaration with the same name in place.
+     *
+     * @return void
+     */
+    public function testAddFunctionDeclarationsReplacesDeclarationWithSameName(): void
+    {
+        $config = new ModelConfig();
+        $first = new FunctionDeclaration('first_function', 'First test function');
+        $second = new FunctionDeclaration('second_function', 'Second test function');
+        $updatedFirst = new FunctionDeclaration('first_function', 'Updated first test function');
+        $third = new FunctionDeclaration('third_function', 'Third test function');
+
+        $config->addFunctionDeclarations([$first, $second]);
+        $config->addFunctionDeclarations([$third, $updatedFirst]);
+
+        $this->assertSame([$updatedFirst, $second, $third], $config->getFunctionDeclarations());
+    }
+
+    /**
      * Tests that addFunctionDeclarations throws an exception for a non-list array.
      *
      * @return void

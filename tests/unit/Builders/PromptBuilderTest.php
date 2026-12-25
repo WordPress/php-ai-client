@@ -3654,6 +3654,31 @@ class PromptBuilderTest extends TestCase
     }
 
     /**
+     * Tests that usingFunctionDeclarations does not repeat a declaration added twice.
+     *
+     * @return void
+     */
+    public function testUsingFunctionDeclarationsDoesNotRepeatDeclaration(): void
+    {
+        $builder = new PromptBuilder($this->registry);
+
+        $functionDeclaration1 = new FunctionDeclaration('test_function', 'A test function');
+        $functionDeclaration2 = new FunctionDeclaration('another_function', 'Another test function');
+
+        $builder
+            ->usingFunctionDeclarations($functionDeclaration1)
+            ->usingFunctionDeclarations($functionDeclaration1, $functionDeclaration2);
+
+        $reflection = new \ReflectionClass($builder);
+        $configProperty = $reflection->getProperty('modelConfig');
+        $configProperty->setAccessible(true);
+        /** @var ModelConfig $config */
+        $config = $configProperty->getValue($builder);
+
+        $this->assertSame([$functionDeclaration1, $functionDeclaration2], $config->getFunctionDeclarations());
+    }
+
+    /**
      * Tests usingPresencePenalty method.
      *
      * @return void

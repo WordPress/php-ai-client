@@ -544,6 +544,8 @@ class ModelConfig extends AbstractDataTransferObject
     /**
      * Adds function declarations to the existing ones.
      *
+     * A declaration with the same name as an existing one replaces it.
+     *
      * @since n.e.x.t
      *
      * @param list<FunctionDeclaration> $functionDeclarations The function declarations to add.
@@ -556,7 +558,12 @@ class ModelConfig extends AbstractDataTransferObject
             throw new InvalidArgumentException('Function declarations must be a list array.');
         }
 
-        $this->functionDeclarations = array_merge($this->functionDeclarations ?? [], $functionDeclarations);
+        $declarationsByName = [];
+        foreach (array_merge($this->functionDeclarations ?? [], $functionDeclarations) as $functionDeclaration) {
+            $declarationsByName[$functionDeclaration->getName()] = $functionDeclaration;
+        }
+
+        $this->functionDeclarations = array_values($declarationsByName);
     }
 
     /**
