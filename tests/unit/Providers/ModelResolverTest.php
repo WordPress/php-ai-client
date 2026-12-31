@@ -17,6 +17,8 @@ use WordPress\AiClient\Providers\Models\DTO\ModelConfig;
 use WordPress\AiClient\Providers\Models\DTO\ModelRequirements;
 use WordPress\AiClient\Providers\Models\Enums\CapabilityEnum;
 use WordPress\AiClient\Providers\ProviderRegistry;
+use WordPress\AiClient\Tests\mocks\MockNoAuthProvider;
+use WordPress\AiClient\Tests\mocks\MockProvider;
 use WordPress\AiClient\Tests\traits\MockModelCreationTrait;
 
 /**
@@ -35,6 +37,27 @@ class ModelResolverTest extends TestCase
     {
         parent::setUp();
         $this->registry = $this->createMock(ProviderRegistry::class);
+        MockProvider::reset(); // Reset static state of mock provider before each test.
+    }
+
+    protected function tearDown(): void
+    {
+        MockProvider::reset(); // Reset static state of mock provider after each test.
+        parent::tearDown();
+    }
+
+    /**
+     * Creates a real registry where "mock" has a text generation model and "no-auth" has no models.
+     *
+     * @return ProviderRegistry
+     */
+    private function createRegistryWithProviders(): ProviderRegistry
+    {
+        $registry = new ProviderRegistry();
+        $registry->registerProvider(MockNoAuthProvider::class);
+        $registry->registerProvider(MockProvider::class);
+
+        return $registry;
     }
 
     /**
@@ -428,6 +451,69 @@ class ModelResolverTest extends TestCase
             ->willThrowException(new InvalidArgumentException('boom'));
 
         $resolver = new ModelResolver($this->registry);
+
+        $this->assertFalse($resolver->isSupported($this->textRequirements()));
+    }
+
+    /**
+     * Tests isSupported only considers the configured provider's models.
+     *
+     * @return void
+     */
+    public function testIsSupportedWithProviderScopedLookup(): void
+    {
+        $metadata = $this->createTestTextModelMetadata('scoped-model');
+
+        $this->registry->expects($this->once())
+            ->method('findProviderModelsMetadataForSupport')
+            ->with('test-provider', $this->isInstanceOf(ModelRequirements::class))
+            ->willReturn([$metadata]);
+
+        $this->registry->method('getProviderId')->willReturn('test-provider');
+
+        $this->registry->expects($this->never())
+            ->method('findModelsMetadataForSupport');
+
+        $resolver = new ModelResolver($this->registry);
+        $resolver->setProvider('test-provider');
+
+        $this->assertTrue($resolver->isSupported($this->textRequirements()));
+    }
+
+    /**
+     * Tests isSupported agrees with resolve when only another provider has a suitable model.
+     *
+     * @return void
+     */
+    public function testIsSupportedReturnsFalseWhenOnlyAnotherProviderHasSuitableModel(): void
+    {
+        $registry = $this->createRegistryWithProviders();
+
+        $resolver = new ModelResolver($registry);
+        $this->assertTrue($resolver->isSupported($this->textRequirements()));
+
+        $resolver->setProvider('no-auth');
+        $this->assertFalse($resolver->isSupported($this->textRequirements()));
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage(
+            'No models found for provider "no-auth" that support text_generation.'
+        );
+
+        $resolver->resolve($this->textRequirements(), new ModelConfig());
+    }
+
+    /**
+     * Tests isSupported returns false when the configured provider is not registered.
+     *
+     * @return void
+     */
+    public function testIsSupportedReturnsFalseForUnregisteredProvider(): void
+    {
+        $registry = $this->createRegistryWithProviders();
+
+        $resolver = new ModelResolver($registry);
+        $resolver->setProvider('nonexistent');
 
         $this->assertFalse($resolver->isSupported($this->textRequirements()));
     }

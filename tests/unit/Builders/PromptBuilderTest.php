@@ -3841,7 +3841,12 @@ class PromptBuilderTest extends TestCase
 
         // Mock registry to return a model supporting text generation
         $this->registry->method('findModelsMetadataForSupport')
-            ->willReturn([$this->createMock(ProviderModelsMetadata::class)]);
+            ->willReturn([
+                new ProviderModelsMetadata(
+                    $this->createTestProviderMetadata(),
+                    [$this->createTestTextModelMetadata()]
+                )
+            ]);
 
         $this->assertTrue($builder->isSupported(CapabilityEnum::textGeneration()));
     }
@@ -3858,7 +3863,12 @@ class PromptBuilderTest extends TestCase
 
         // Mock registry to return a model supporting image generation
         $this->registry->method('findModelsMetadataForSupport')
-            ->willReturn([$this->createMock(ProviderModelsMetadata::class)]);
+            ->willReturn([
+                new ProviderModelsMetadata(
+                    $this->createTestProviderMetadata(),
+                    [$this->createTestImageModelMetadata()]
+                )
+            ]);
 
         // Should infer image generation capability
         $this->assertTrue($builder->isSupported());
