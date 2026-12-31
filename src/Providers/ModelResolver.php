@@ -310,10 +310,12 @@ class ModelResolver
     /**
      * Checks whether any model can satisfy the given requirements.
      *
+     * If a provider has been set, only that provider's models are considered.
+     *
      * @since 1.4.0
      *
      * @param ModelRequirements $requirements The requirements to check support for.
-     * @return bool True if the set model or any registered model meets the requirements.
+     * @return bool True if the set model or any candidate model meets the requirements.
      */
     public function isSupported(ModelRequirements $requirements): bool
     {
@@ -323,11 +325,10 @@ class ModelResolver
         }
 
         try {
-            // Check if any models support these requirements
-            $models = $this->registry->findModelsMetadataForSupport($requirements);
-            return !empty($models);
+            // Use the same candidates as resolve(), so that both honor the provider constraint.
+            return !empty($this->getCandidateModelsMap($requirements));
         } catch (InvalidArgumentException $e) {
-            // No models support the requirements
+            // The candidates could not be determined, e.g. because the set provider is not registered.
             return false;
         }
     }
