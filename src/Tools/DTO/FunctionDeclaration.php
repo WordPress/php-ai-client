@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WordPress\AiClient\Tools\DTO;
 
+use stdClass;
 use WordPress\AiClient\Common\AbstractDataTransferObject;
 
 /**
@@ -29,6 +30,48 @@ class FunctionDeclaration extends AbstractDataTransferObject
     public const KEY_DESCRIPTION = 'description';
     public const KEY_PARAMETERS = 'parameters';
     public const KEY_ANNOTATIONS = 'annotations';
+
+    /**
+     * JSON schema keywords whose values map names to schemas.
+     *
+     * @since n.e.x.t
+     *
+     * @var list<string>
+     */
+    private const SCHEMA_OBJECT_MAP_KEYWORDS = [
+        'properties',
+        'patternProperties',
+        '$defs',
+        'definitions',
+        'dependentSchemas',
+    ];
+
+    /**
+     * JSON schema keywords whose values map names to lists of property names, or to schemas for `dependencies`.
+     *
+     * @since n.e.x.t
+     *
+     * @var list<string>
+     */
+    private const SCHEMA_DEPENDENCY_KEYWORDS = [
+        'dependentRequired',
+        'dependencies',
+    ];
+
+    /**
+     * JSON schema keywords whose values are data rather than schemas.
+     *
+     * @since n.e.x.t
+     *
+     * @var list<string>
+     */
+    private const SCHEMA_VALUE_KEYWORDS = [
+        'const',
+        'default',
+        'enum',
+        'examples',
+    ];
+
     /**
      * @var string The name of the function.
      */
@@ -157,6 +200,7 @@ class FunctionDeclaration extends AbstractDataTransferObject
      * {@inheritDoc}
      *
      * @since 0.1.0
+     * @since n.e.x.t Empty object maps in the parameters schema are converted to objects.
      *
      * @return FunctionDeclarationArrayShape
      */
@@ -168,7 +212,7 @@ class FunctionDeclaration extends AbstractDataTransferObject
         ];
 
         if ($this->parameters !== null) {
-            $data[self::KEY_PARAMETERS] = $this->parameters;
+            $data[self::KEY_PARAMETERS] = self::convertEmptySchemaObjectMaps($this->parameters);
         }
 
         if ($this->annotations !== []) {
@@ -193,5 +237,51 @@ class FunctionDeclaration extends AbstractDataTransferObject
             $array[self::KEY_PARAMETERS] ?? null,
             $array[self::KEY_ANNOTATIONS] ?? []
         );
+    }
+
+    /**
+     * Converts empty object maps in a JSON schema to objects, so they are encoded as `{}` instead of `[]`.
+     *
+     * @since n.e.x.t
+     *
+     * @template TKey of array-key
+     *
+     * @param array<TKey, mixed> $schema The JSON schema, or an object map of schemas.
+     * @param bool $isObjectMap Whether the given array maps names to schemas.
+     * @return array<TKey, mixed> The JSON schema with empty object maps converted to objects.
+     */
+    private static function convertEmptySchemaObjectMaps(array $schema, bool $isObjectMap = false): array
+    {
+        foreach ($schema as $key => $value) {
+            if (!is_array($value)) {
+                continue;
+            }
+
+            if (!$isObjectMap && in_array($key, self::SCHEMA_VALUE_KEYWORDS, true)) {
+                continue;
+            }
+
+            if (!$isObjectMap && in_array($key, self::SCHEMA_DEPENDENCY_KEYWORDS, true)) {
+                // An empty dependency is an empty list of property names, so it stays an array.
+                $schema[$key] = $value === [] ? new stdClass() : array_map(
+                    static fn($dependency) => is_array($dependency)
+                        ? self::convertEmptySchemaObjectMaps($dependency)
+                        : $dependency,
+                    $value
+                );
+                continue;
+            }
+
+            $isObjectMapKeyword = !$isObjectMap && in_array($key, self::SCHEMA_OBJECT_MAP_KEYWORDS, true);
+
+            if ($value === [] && ($isObjectMap || $isObjectMapKeyword)) {
+                $schema[$key] = new stdClass();
+                continue;
+            }
+
+            $schema[$key] = self::convertEmptySchemaObjectMaps($value, $isObjectMapKeyword);
+        }
+
+        return $schema;
     }
 }
