@@ -271,6 +271,77 @@ class FunctionDeclarationTest extends TestCase
     }
 
     /**
+     * Tests that toArray() keeps empty property name lists in dependency keywords as arrays.
+     *
+     * @dataProvider dependencyKeywordProvider
+     *
+     * @param array<string, mixed> $parameters The parameters schema.
+     * @param string $expected The expected JSON.
+     * @return void
+     */
+    public function testToArrayKeepsEmptyDependencyLists(array $parameters, string $expected): void
+    {
+        $declaration = new FunctionDeclaration('inspectObject', 'Inspects an object', $parameters);
+
+        $this->assertSame(
+            $expected,
+            json_encode($declaration->toArray()[FunctionDeclaration::KEY_PARAMETERS], JSON_THROW_ON_ERROR)
+        );
+        $this->assertSame($parameters, $declaration->getParameters());
+    }
+
+    /**
+     * Provides schemas with dependency keywords.
+     *
+     * @return array<string, array{array<string, mixed>, string}>
+     */
+    public function dependencyKeywordProvider(): array
+    {
+        return [
+            'dependentRequired with properties named like keywords' => [
+                [
+                    'dependentRequired' => [
+                        'properties' => [],
+                        'patternProperties' => [],
+                        '$defs' => [],
+                        'definitions' => [],
+                        'dependentSchemas' => [],
+                        'email' => ['name'],
+                    ],
+                ],
+                '{"dependentRequired":{"properties":[],"patternProperties":[],"$defs":[],"definitions":[],'
+                . '"dependentSchemas":[],"email":["name"]}}',
+            ],
+            'nested dependentRequired' => [
+                ['properties' => ['address' => ['dependentRequired' => ['properties' => []]]]],
+                '{"properties":{"address":{"dependentRequired":{"properties":[]}}}}',
+            ],
+            'empty dependentRequired' => [
+                ['dependentRequired' => []],
+                '{"dependentRequired":{}}',
+            ],
+            'property named dependentRequired' => [
+                ['properties' => ['dependentRequired' => ['properties' => []]]],
+                '{"properties":{"dependentRequired":{"properties":{}}}}',
+            ],
+            'dependencies with lists and schemas' => [
+                [
+                    'dependencies' => [
+                        'properties' => [],
+                        'email' => ['name'],
+                        'default' => ['properties' => []],
+                    ],
+                ],
+                '{"dependencies":{"properties":[],"email":["name"],"default":{"properties":{}}}}',
+            ],
+            'empty dependencies' => [
+                ['dependencies' => []],
+                '{"dependencies":{}}',
+            ],
+        ];
+    }
+
+    /**
      * Tests array transformation without parameters.
      *
      * @return void

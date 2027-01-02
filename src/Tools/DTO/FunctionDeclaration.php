@@ -47,6 +47,18 @@ class FunctionDeclaration extends AbstractDataTransferObject
     ];
 
     /**
+     * JSON schema keywords whose values map names to lists of property names, or to schemas for `dependencies`.
+     *
+     * @since n.e.x.t
+     *
+     * @var list<string>
+     */
+    private const SCHEMA_DEPENDENCY_KEYWORDS = [
+        'dependentRequired',
+        'dependencies',
+    ];
+
+    /**
      * JSON schema keywords whose values are data rather than schemas.
      *
      * @since n.e.x.t
@@ -246,6 +258,17 @@ class FunctionDeclaration extends AbstractDataTransferObject
             }
 
             if (!$isObjectMap && in_array($key, self::SCHEMA_VALUE_KEYWORDS, true)) {
+                continue;
+            }
+
+            if (!$isObjectMap && in_array($key, self::SCHEMA_DEPENDENCY_KEYWORDS, true)) {
+                // An empty dependency is an empty list of property names, so it stays an array.
+                $schema[$key] = $value === [] ? new stdClass() : array_map(
+                    static fn($dependency) => is_array($dependency)
+                        ? self::convertEmptySchemaObjectMaps($dependency)
+                        : $dependency,
+                    $value
+                );
                 continue;
             }
 
